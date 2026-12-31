@@ -1,0 +1,26 @@
+{
+  "name": "orderflow-postgres-smt-source",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "tasks.max": "1",
+    "database.hostname": "postgres",
+    "database.port": "5432",
+    "database.user": "postgres",
+    "database.password": "postgres",
+    "database.dbname": "orderflow",
+    "topic.prefix": "orderflow",
+    "table.include.list": "public.orders",
+    "plugin.name": "pgoutput",
+    "slot.name": "debezium_orders_smt_slot",
+    "transforms": "unwrap,maskPii,reroute",
+    "transforms.unwrap.type": "io.debezium.transforms.ExtractNewRecordState",
+    "transforms.unwrap.drop.tombstones": "false",
+    "transforms.unwrap.delete.handling.mode": "rewrite",
+    "transforms.maskPii.type": "org.apache.kafka.connect.transforms.MaskField$Value",
+    "transforms.maskPii.fields": "customer_email",
+    "transforms.maskPii.replacement": "***@masked.local",
+    "transforms.reroute.type": "org.apache.kafka.connect.transforms.RegexRouter",
+    "transforms.reroute.regex": "orderflow\\.public\\.(.*)",
+    "transforms.reroute.replacement": "cdc-$1-clean"
+  }
+}
